@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Compose draws everything; this only sets the window before the first frame. -->
+    <style name="Theme.Windsor" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/window_background</item>
+    </style>
+    <!-- The widget's fingerprint screen: nothing of its own, only the system sheet over the home screen. -->
+    <style name="Theme.Windsor.Auth" parent="android:Theme.Translucent.NoTitleBar">
+        <item name="android:windowAnimationStyle">@null</item>
+    </style>
+    <color name="window_background">#000000</color>
+    <color name="ic_launcher_background">#EDEAE3</color>
+</resources>

@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Widget card in the app's paper-and-ink look: warm paper with a printed hairline edge.
+     (No baked-in shadow: the car moves with the widget's size, so a fixed one would sit wrong.) -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item>
+        <shape android:shape="rectangle">
+            <corners android:radius="24dp" />
+            <solid android:color="#FFEDEAE3" />
+        </shape>
+    </item>
+    <item>
+        <shape android:shape="rectangle">
+            <corners android:radius="24dp" />
+            <stroke android:width="1dp" android:color="#FFD3CEC3" />
+        </shape>
+    </item>
+</layer-list>

@@ -1,0 +1,354 @@
+{
+  "formatVersion": 1,
+  "database": {
+    "version": 3,
+    "identityHash": "45ccf3793fc72e81cad2890bd4c7d4cc",
+    "entities": [
+      {
+        "tableName": "reading",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `timeMs` INTEGER NOT NULL, `statusTime` INTEGER, `odometerKm` REAL, `socPct` REAL, `rangeKm` REAL, `energyKwh` REAL, `energyMeasured` INTEGER NOT NULL, `charging` INTEGER, `pluggedIn` INTEGER, `chargePowerKw` REAL, `chargeRemainingMin` INTEGER, `chargeStartTime` INTEGER, `pileSupplier` TEXT, `locked` INTEGER, `openItems` TEXT NOT NULL, `climateOn` INTEGER, `auxVoltage` REAL, `tyreFl` REAL, `tyreFr` REAL, `tyreRl` REAL, `tyreRr` REAL, `latitude` REAL, `longitude` REAL, `interiorTemp` INTEGER, `exteriorTemp` INTEGER, `speedKmh` REAL, `headingDeg` INTEGER, `handbrake` INTEGER, `engineStatus` INTEGER, `powerMode` INTEGER, `lightsOn` INTEGER, `alarmStatus` INTEGER, `lastKeySeen` INTEGER, `journeyId` INTEGER, `journeyKm` REAL, `chargeVoltage` REAL, `chargeCurrent` REAL, `seatLevelDriver` INTEGER, `seatLevelPassenger` INTEGER)",
+        "fields": [
+          {
+            "fieldPath": "id",
+            "columnName": "id",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "timeMs",
+            "columnName": "timeMs",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "statusTime",
+            "columnName": "statusTime",
+            "affinity": "INTEGER",
+            "notNull": false
+          },
+          {
+            "fieldPath": "odometerKm",
+            "columnName": "odometerKm",
+            "affinity": "REAL",
+            "notNull": false
+          },
+          {
+            "fieldPath": "socPct",
+            "columnName": "socPct",
+            "affinity": "REAL",
+            "notNull": false
+          },
+          {
+            "fieldPath": "rangeKm",
+            "columnName": "rangeKm",
+            "affinity": "REAL",
+            "notNull": false
+          },
+          {
+            "fieldPath": "energyKwh",
+            "columnName": "energyKwh",
+            "affinity": "REAL",
+            "notNull": false
+          },
+          {
+            "fieldPath": "energyMeasured",
+            "columnName": "energyMeasured",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "charging",
+            "columnName": "charging",
+            "affinity": "INTEGER",
+            "notNull": false
+          },
+          {
+            "fieldPath": "pluggedIn",
+            "columnName": "pluggedIn",
+            "affinity": "INTEGER",
+            "notNull": false
+          },
+          {
+            "fieldPath": "chargePowerKw",
+            "columnName": "chargePowerKw",
+            "affinity": "REAL",
+            "notNull": false
+          },
+          {
+            "fieldPath": "chargeRemainingMin",
+            "columnName": "chargeRemainingMin",
+            "affinity": "INTEGER",
+            "notNull": false
+          },
+          {
+            "fieldPath": "chargeStartTime",
+            "columnName": "chargeStartTime",
+            "affinity": "INTEGER",
+            "notNull": false
+          },
+          {
+            "fieldPath": "pileSupplier",
+            "columnName": "pileSupplier",
+            "affinity": "TEXT",
+            "notNull": false
+          },
+          {
+            "fieldPath": "locked",
+            "columnName": "locked",
+            "affinity": "INTEGER",
+            "notNull": false
+          },
+          {
+            "fieldPath": "openItems",
+            "columnName": "openItems",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "climateOn",
+            "columnName": "climateOn",
+            "affinity": "INTEGER",
+            "notNull": false
+          },
+          {
+            "fieldPath": "auxVoltage",
+            "columnName": "auxVoltage",
+            "affinity": "REAL",
+            "notNull": false
+          },
+          {
+            "fieldPath": "tyreFl",
+            "columnName": "tyreFl",
+            "affinity": "REAL",
+            "notNull": false
+          },
+          {
+            "fieldPath": "tyreFr",
+            "columnName": "tyreFr",
+            "affinity": "REAL",
+            "notNull": false
+          },
+          {
+            "fieldPath": "tyreRl",
+            "columnName": "tyreRl",
+            "affinity": "REAL",
+            "notNull": false
+          },
+          {
+            "fieldPath": "tyreRr",
+            "columnName": "tyreRr",
+            "affinity": "REAL",
+            "notNull": false
+          },
+          {
+            "fieldPath": "latitude",
+            "columnName": "latitude",
+            "affinity": "REAL",
+            "notNull": false
+          },
+          {
+            "fieldPath": "longitude",
+            "columnName": "longitude",
+            "affinity": "REAL",
+            "notNull": false
+          },
+          {
+            "fieldPath": "interiorTemp",
+            "columnName": "interiorTemp",
+            "affinity": "INTEGER",
+            "notNull": false
+          },
+          {
+            "fieldPath": "exteriorTemp",
+            "columnName": "exteriorTemp",
+            "affinity": "INTEGER",
+            "notNull": false
+          },
+          {
+            "fieldPath": "speedKmh",
+            "columnName": "speedKmh",
+            "affinity": "REAL",
+            "notNull": false
+          },
+          {
+            "fieldPath": "headingDeg",
+            "columnName": "headingDeg",
+            "affinity": "INTEGER",
+            "notNull": false
+          },
+          {
+            "fieldPath": "handbrake",
+            "columnName": "handbrake",
+            "affinity": "INTEGER",
+            "notNull": false
+          },
+          {
+            "fieldPath": "engineStatus",
+            "columnName": "engineStatus",
+            "affinity": "INTEGER",
+            "notNull": false
+          },
+          {
+            "fieldPath": "powerMode",
+            "columnName": "powerMode",
+            "affinity": "INTEGER",
+            "notNull": false
+          },
+          {
+            "fieldPath": "lightsOn",
+            "columnName": "lightsOn",
+            "affinity": "INTEGER",
+            "notNull": false
+          },
+          {
+            "fieldPath": "alarmStatus",
+            "columnName": "alarmStatus",
+            "affinity": "INTEGER",
+            "notNull": false
+          },
+          {
+            "fieldPath": "lastKeySeen",
+            "columnName": "lastKeySeen",
+            "affinity": "INTEGER",
+            "notNull": false
+          },
+          {
+            "fieldPath": "journeyId",
+            "columnName": "journeyId",
+            "affinity": "INTEGER",
+            "notNull": false
+          },
+          {
+            "fieldPath": "journeyKm",
+            "columnName": "journeyKm",
+            "affinity": "REAL",
+            "notNull": false
+          },
+          {
+            "fieldPath": "chargeVoltage",
+            "columnName": "chargeVoltage",
+            "affinity": "REAL",
+            "notNull": false
+          },
+          {
+            "fieldPath": "chargeCurrent",
+            "columnName": "chargeCurrent",
+            "affinity": "REAL",
+            "notNull": false
+          },
+          {
+            "fieldPath": "seatLevelDriver",
+            "columnName": "seatLevelDriver",
+            "affinity": "INTEGER",
+            "notNull": false
+          },
+          {
+            "fieldPath": "seatLevelPassenger",
+            "columnName": "seatLevelPassenger",
+            "affinity": "INTEGER",
+            "notNull": false
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": true,
+          "columnNames": [
+            "id"
+          ]
+        },
+        "indices": [],
+        "foreignKeys": []
+      },
+      {
+        "tableName": "charge_session",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `startMs` INTEGER NOT NULL, `endMs` INTEGER, `startSoc` REAL, `endSoc` REAL, `startEnergyKwh` REAL, `endEnergyKwh` REAL, `maxPowerKw` REAL, `isPublic` INTEGER NOT NULL, `supplier` TEXT, `latitude` REAL, `longitude` REAL)",
+        "fields": [
+          {
+            "fieldPath": "id",
+            "columnName": "id",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "startMs",
+            "columnName": "startMs",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "endMs",
+            "columnName": "endMs",
+            "affinity": "INTEGER",
+            "notNull": false
+          },
+          {
+            "fieldPath": "startSoc",
+            "columnName": "startSoc",
+            "affinity": "REAL",
+            "notNull": false
+          },
+          {
+            "fieldPath": "endSoc",
+            "columnName": "endSoc",
+            "affinity": "REAL",
+            "notNull": false
+          },
+          {
+            "fieldPath": "startEnergyKwh",
+            "columnName": "startEnergyKwh",
+            "affinity": "REAL",
+            "notNull": false
+          },
+          {
+            "fieldPath": "endEnergyKwh",
+            "columnName": "endEnergyKwh",
+            "affinity": "REAL",
+            "notNull": false
+          },
+          {
+            "fieldPath": "maxPowerKw",
+            "columnName": "maxPowerKw",
+            "affinity": "REAL",
+            "notNull": false
+          },
+          {
+            "fieldPath": "isPublic",
+            "columnName": "isPublic",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "supplier",
+            "columnName": "supplier",
+            "affinity": "TEXT",
+            "notNull": false
+          },
+          {
+            "fieldPath": "latitude",
+            "columnName": "latitude",
+            "affinity": "REAL",
+            "notNull": false
+          },
+          {
+            "fieldPath": "longitude",
+            "columnName": "longitude",
+            "affinity": "REAL",
+            "notNull": false
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": true,
+          "columnNames": [
+            "id"
+          ]
+        },
+        "indices": [],
+        "foreignKeys": []
+      }
+    ],
+    "views": [],
+    "setupQueries": [
+      "CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)",
+      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '45ccf3793fc72e81cad2890bd4c7d4cc')"
+    ]
+  }
+}

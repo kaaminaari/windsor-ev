@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Keep this in mipmap-anydpi-v26: moving it to mipmap-anydpi (as lint suggests) breaks AAPT here. -->
+<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- The Celadon Blue Windsor on the app's warm paper; the monochrome layer is its silhouette for themed icons. -->
+    <background android:drawable="@color/ic_launcher_background" />
+    <foreground android:drawable="@drawable/ic_launcher_car" />
+    <monochrome android:drawable="@drawable/ic_launcher_car_mono" />
+</adaptive-icon>
