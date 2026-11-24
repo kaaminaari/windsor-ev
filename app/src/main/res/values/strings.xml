@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Windsor</string>
+    <string name="widget_name">Windsor EV</string>
+    <string name="widget_description">Your car, battery, range and lock state, with Lock/Unlock, AC and Refresh buttons</string>
+</resources>
