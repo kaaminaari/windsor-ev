@@ -1,15 +1,14 @@
 package com.anandu.windsor.ui
 
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -38,14 +37,13 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.anandu.windsor.R
 import com.anandu.windsor.security.Biometric
 import com.anandu.windsor.store.AC_MAX_C
 import com.anandu.windsor.store.AC_MIN_C
@@ -59,6 +57,7 @@ private class Ask(val icon: ImageVector, val title: String, val text: String, va
  * ventilation, Guard); one-off commands are buttons (find, boot, windows). The lock is a slide,
  * because it is the one you least want to do by accident. Every command asks for a fingerprint.
  */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun ControlsScreen(vm: AppViewModel, onOpen: (Dest) -> Unit) {
     val account by vm.account.collectAsState()
@@ -101,10 +100,8 @@ fun ControlsScreen(vm: AppViewModel, onOpen: (Dest) -> Unit) {
         val climate = r.climateOn == true
         val seatsOn = (r.seatLevelDriver ?: 0) > 0
 
-        // The car with its state, so each command's effect shows right here.
-        Box(Modifier.fillMaxWidth().height(170.dp)) {
-            Image(painterResource(R.drawable.windsor_celadon), "Your Windsor", Modifier.fillMaxSize().padding(start = 40.dp), contentScale = ContentScale.Fit)
-            Column(Modifier.align(Alignment.TopStart), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        CarStage(null, charging = r.charging == true) {
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 when (r.locked) {
                     true -> StatusChip("Locked", Tone.GREEN, Icons.Outlined.Lock)
                     false -> StatusChip("Unlocked", Tone.AMBER, Icons.Outlined.LockOpen)
@@ -130,7 +127,7 @@ fun ControlsScreen(vm: AppViewModel, onOpen: (Dest) -> Unit) {
         }
 
         // ------------------------------------------------------------ comfort: switches
-        SectionHeader("Comfort", "Stays on until you switch it off")
+        SectionHeader("Comfort")
         GlassCard(Modifier.appear(0), padding = 12.dp) {
             val coolingBusy = pending(Command.AC_ON, Command.AC_OFF)
             ListRow(
@@ -162,20 +159,22 @@ fun ControlsScreen(vm: AppViewModel, onOpen: (Dest) -> Unit) {
                     else -> "The AC starts at this temperature"
                 },
                 tint = Palette.lime, enabled = hasPin,
+            )
+            Row(
+                Modifier.fillMaxWidth().padding(bottom = 10.dp),
+                verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterHorizontally),
             ) {
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    RoundIconButton(Icons.Outlined.Remove, "Cooler", { step(-1) }, enabled = temp > AC_MIN_C)
-                    Text(
-                        "$temp°", Modifier.width(44.dp), color = Palette.text, fontFamily = Fonts.display, fontSize = 30.sp,
-                        textAlign = TextAlign.Center, style = tabular(),
-                    )
-                    RoundIconButton(Icons.Outlined.Add, "Warmer", { step(1) }, enabled = temp < AC_MAX_C)
-                }
+                RoundIconButton(Icons.Outlined.Remove, "Cooler", { step(-1) }, enabled = temp > AC_MIN_C)
+                Text(
+                    "$temp°", Modifier.widthIn(min = 52.dp), color = Palette.text, fontFamily = Fonts.display,
+                    fontSize = 30.sp, fontWeight = FontWeight.SemiBold, textAlign = TextAlign.Center, style = tabular(),
+                )
+                RoundIconButton(Icons.Outlined.Add, "Warmer", { step(1) }, enabled = temp < AC_MAX_C)
             }
             if (climate && tempChanged) {
                 PrimaryButton(
                     if (coolingBusy) "Sending to car…" else "Set $temp°C", { tempChanged = false; send(Command.AC_ON) },
-                    Modifier.padding(start = 44.dp, top = 4.dp, bottom = 6.dp), color = Palette.night, enabled = idle,
+                    Modifier.padding(start = 44.dp, top = 4.dp, bottom = 6.dp), enabled = idle,
                 )
             }
             HorizontalDivider(Modifier.padding(start = 44.dp), color = Palette.hairline)
@@ -196,7 +195,7 @@ fun ControlsScreen(vm: AppViewModel, onOpen: (Dest) -> Unit) {
         }
 
         // ------------------------------------------------------------ security: switch
-        SectionHeader("Security", "Watches the car while you are away")
+        SectionHeader("Security")
         GlassCard(Modifier.appear(1), padding = 12.dp) {
             fun guard(on: Boolean) = secure(if (on) "Turn Guard on" else "Turn Guard off") { vm.setGuard(on) }
             ListRow(
@@ -242,8 +241,8 @@ fun ControlsScreen(vm: AppViewModel, onOpen: (Dest) -> Unit) {
 /** Section heading: bold title with a small muted line under it. */
 @Composable
 internal fun SectionHeader(title: String, sub: String? = null) {
-    Column(Modifier.padding(top = 10.dp)) {
-        Text(title, color = Palette.text, fontFamily = Fonts.display, fontSize = 30.sp, lineHeight = 32.sp)
+    Column(Modifier.padding(top = 4.dp), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+        Text(title, Modifier.semantics { heading() }, color = Palette.text, fontSize = 22.sp, lineHeight = 26.sp, fontWeight = FontWeight.SemiBold)
         if (sub != null) Text(sub, color = Palette.muted, fontSize = 14.sp, lineHeight = 19.sp)
     }
 }

@@ -55,7 +55,7 @@ fun HealthScreen(vm: AppViewModel, onOpen: (Dest) -> Unit) {
         Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 12.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
-        TopBar("Health", "Warnings, tyres and batteries") {
+        TopBar("Health") {
             RoundIconButton(Icons.Outlined.Settings, "Settings", { onOpen(Dest.SETTINGS) })
         }
 
@@ -65,7 +65,7 @@ fun HealthScreen(vm: AppViewModel, onOpen: (Dest) -> Unit) {
         }
         val open = r.openItems.split(',').map { it.trim() }.filter { it.isNotBlank() }
 
-        Box(Modifier.appear(0)) { WarningsCard(r, open, prefs, readings) }
+        SectionCard("Vehicle checks", modifier = Modifier.appear(0)) { WarningsCard(r, open, prefs, readings) }
         Box(Modifier.appear(1)) { TyreCard(r, open, prefs.tyreLowPsi, prefs.tyreGapPsi, readings) }
         Box(Modifier.appear(2)) { DriveBatteryCard(readings, days) }
         Box(Modifier.appear(3)) { AuxCard(r.auxVoltage, readings, prefs) }

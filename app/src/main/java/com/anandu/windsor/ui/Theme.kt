@@ -2,7 +2,7 @@ package com.anandu.windsor.ui
 
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Typography
-import androidx.compose.material3.lightColorScheme
+import androidx.compose.material3.darkColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.ExperimentalTextApi
@@ -16,50 +16,28 @@ import androidx.compose.ui.unit.TextUnitType
 import androidx.compose.ui.unit.em
 import com.anandu.windsor.R
 
-/**
- * "Paper and ink": the app reads like a well-printed owner's manual. Warm paper, black ink, hairline
- * rules instead of boxes, and one signal orange kept for things that are live (charging, cooling).
- *
- * Names are kept from the earlier themes so every screen picks the new look up:
- * `text` is ink, `cyan` is the "selected / tap me" colour (also ink), `ink` is what is drawn ON a
- * filled colour (paper), `lime` is the live orange.
- */
 object Palette {
-    /** Page: warm paper. */
-    val background = Color(0xFFEDEAE3)
-    val backgroundTop = Color(0xFFEDEAE3)
-    /** Raised paper: tiles, fields, sheets. */
-    val surface = Color(0xFFF7F5F0)
-    /** Pressed / filled paper: tracks, inputs, active rows. */
-    val surfaceHigh = Color(0xFFE2DED5)
-    val glass = Color(0xFFF7F5F0)
-    val glassStrong = Color(0xFFD8D3C8)
-    /** Printed rule between sections and rows. */
-    val hairline = Color(0xFFD3CEC3)
-    val outline = Color(0xFFB9B3A6)
-    /** Ink and its two lighter strengths. */
-    val text = Color(0xFF161513)
-    val muted = Color(0xFF6B675F)
-    val faint = Color(0xFF9C978C)
-    /** Selected / interactive: ink. */
-    val cyan = Color(0xFF161513)
-    val cyanDeep = Color(0xFF3A3833)
-    /** Live: signal orange (charging, cooling running, the switch light). */
-    val lime = Color(0xFFE2531A)
-    // Status inks, dark enough to read as text on paper.
-    val green = Color(0xFF1F7A47)
-    val greenDeep = Color(0xFF17603A)
-    val amber = Color(0xFFA86400)
-    val red = Color(0xFFC2321D)
-    val blue = Color(0xFF2B5BC4)
-    /** Drawn on a filled colour (ink, orange, red…): paper. */
-    val ink = Color(0xFFF7F5F0)
-    /** Soft contact shadow under the car. */
-    val glow = Color(0xFF161513)
-    /** The black strip (tab bar, toasts, slide-to-lock) and what sits on it. */
-    val night = Color(0xFF161513)
-    val onNight = Color(0xFFF2EFE8)
-    val onNightMuted = Color(0xFF8E8A82)
+    val background = Color(0xFF10161D)
+    val surface = Color(0xFF19232D)
+    val surfaceHigh = Color(0xFF253442)
+    val glass = surface
+    val glassStrong = surfaceHigh
+    val hairline = Color(0xFF314250)
+    val outline = Color(0xFF728694)
+    val text = Color(0xFFF1F6F8)
+    val muted = Color(0xFFB2C2CE)
+    val faint = Color(0xFF97ACBA)
+    val cyan = Color(0xFF91E5C5)
+    val lime = Color(0xFFB8ED89)
+    val green = Color(0xFFA1E2B4)
+    val amber = Color(0xFFFFCA82)
+    val red = Color(0xFFFFA3A2)
+    val blue = Color(0xFFABC9FF)
+    /** Foreground on a filled accent or warning. */
+    val ink = Color(0xFF10231C)
+    val night = Color(0xFF0C1218)
+    val onNight = text
+    val onNightMuted = faint
 }
 
 @OptIn(ExperimentalTextApi::class)
@@ -67,17 +45,8 @@ private fun sans(weight: Int) =
     Font(R.font.instrument_sans, FontWeight(weight), variationSettings = FontVariation.Settings(FontVariation.weight(weight)))
 
 object Fonts {
-    /**
-     * Instrument Serif: headlines and the big numbers, as in a magazine. It has one weight, so every
-     * weight maps to that one file (no fake bold).
-     */
-    val display = FontFamily(
-        Font(R.font.instrument_serif, FontWeight.Normal), Font(R.font.instrument_serif, FontWeight.Medium),
-        Font(R.font.instrument_serif, FontWeight.SemiBold), Font(R.font.instrument_serif, FontWeight.Bold),
-    )
-    /** Instrument Sans: everything you read. */
     val body = FontFamily(sans(400), sans(500), sans(600), sans(700))
-    /** IBM Plex Mono: small labels, units and times, like the captions in a spec sheet. */
+    val display = body
     val mono = FontFamily(
         Font(R.font.plex_mono_regular, FontWeight.Normal), Font(R.font.plex_mono_medium, FontWeight.Medium),
         Font(R.font.plex_mono_medium, FontWeight.SemiBold), Font(R.font.plex_mono_medium, FontWeight.Bold),
@@ -89,7 +58,7 @@ private val zero = TextUnit(0f, TextUnitType.Sp)
 
 // Line height follows the text size (1.35×), so small wrapped text does not inherit body-size gaps.
 private fun TextStyle.body() = copy(fontFamily = Fonts.body, letterSpacing = zero, lineHeight = 1.35.em)
-private fun TextStyle.display() = copy(fontFamily = Fonts.display, letterSpacing = zero, fontWeight = FontWeight.Normal, lineHeight = 1.08.em)
+private fun TextStyle.display() = copy(fontFamily = Fonts.display, letterSpacing = zero, fontWeight = FontWeight.SemiBold, lineHeight = 1.12.em)
 
 private val typography = Typography(
     displayLarge = base.displayLarge.display(), displayMedium = base.displayMedium.display(), displaySmall = base.displaySmall.display(),
@@ -102,8 +71,8 @@ private val typography = Typography(
 @Composable
 fun WindsorTheme(content: @Composable () -> Unit) {
     MaterialTheme(
-        colorScheme = lightColorScheme(
-            primary = Palette.text,
+        colorScheme = darkColorScheme(
+            primary = Palette.cyan,
             onPrimary = Palette.ink,
             primaryContainer = Palette.surfaceHigh,
             onPrimaryContainer = Palette.text,
@@ -112,19 +81,22 @@ fun WindsorTheme(content: @Composable () -> Unit) {
             secondaryContainer = Palette.surfaceHigh,
             onSecondaryContainer = Palette.text,
             tertiary = Palette.green,
+            onTertiary = Palette.ink,
             background = Palette.background,
             onBackground = Palette.text,
             surface = Palette.surface,
             onSurface = Palette.text,
             surfaceVariant = Palette.surfaceHigh,
             onSurfaceVariant = Palette.muted,
-            surfaceContainerLowest = Palette.surface,
-            surfaceContainerLow = Palette.surface,
+            surfaceContainerLowest = Palette.night,
+            surfaceContainerLow = Palette.background,
             surfaceContainer = Palette.surface,
-            surfaceContainerHigh = Palette.surface,
+            surfaceContainerHigh = Palette.surfaceHigh,
             surfaceContainerHighest = Palette.surfaceHigh,
-            inverseSurface = Palette.night,
-            inverseOnSurface = Palette.onNight,
+            inverseSurface = Palette.text,
+            inverseOnSurface = Palette.night,
+            inversePrimary = Palette.ink,
+            surfaceTint = Palette.cyan,
             outline = Palette.outline,
             outlineVariant = Palette.hairline,
             error = Palette.red,

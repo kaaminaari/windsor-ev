@@ -2,38 +2,35 @@ package com.anandu.windsor.ui
 
 import android.content.Intent
 import android.net.Uri
-import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.core.tween
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
-import androidx.compose.animation.slideInVertically
-import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.AccountBalanceWallet
 import androidx.compose.material.icons.outlined.AcUnit
 import androidx.compose.material.icons.outlined.Bolt
 import androidx.compose.material.icons.outlined.LocationOn
 import androidx.compose.material.icons.outlined.Lock
 import androidx.compose.material.icons.outlined.LockOpen
-import androidx.compose.material.icons.outlined.Refresh
 import androidx.compose.material.icons.outlined.Route
 import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material.icons.outlined.Settings
@@ -72,10 +69,6 @@ import com.anandu.windsor.work.Command
 import kotlinx.coroutines.delay
 import java.time.LocalDate
 
-/**
- * Home answers one question: is my car OK right now? The car, its battery, then six tiles that
- * each state one fact and open the screen that owns it. Pull down to ask the car for fresh data.
- */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun HomeScreen(vm: AppViewModel, onOpen: (Dest) -> Unit) {
@@ -117,50 +110,19 @@ fun HomeScreen(vm: AppViewModel, onOpen: (Dest) -> Unit) {
         indicator = {
             PullToRefreshDefaults.Indicator(
                 state = pull, isRefreshing = pulled && busy != null, modifier = Modifier.align(Alignment.TopCenter),
-                containerColor = Palette.surface, color = Palette.text,
+                containerColor = Palette.surface, color = Palette.cyan,
             )
         },
     ) {
         Column(
             Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 12.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp),
+            verticalArrangement = Arrangement.spacedBy(14.dp),
         ) {
-            // ------------------------------------------------------------ header
-            // Masthead: the car's name in small caps with the buttons, then the headline at full width.
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Caption(
-                    listOfNotNull("MG Windsor", account?.colorName?.replace("Caledon", "Celadon")).joinToString("  ·  "),
-                    Modifier.weight(1f),
-                )
+            TopBar("MG Windsor", account?.colorName?.replace("Caledon", "Celadon")) {
                 RoundIconButton(Icons.Outlined.Search, "Search commands", { CommandMenu.open = true })
-                HGap(8.dp)
                 RoundIconButton(Icons.Outlined.Settings, "Settings", { onOpen(Dest.SETTINGS) })
             }
-            Column {
-                    // The headline swaps with a small rise when the car's state changes.
-                    AnimatedContent(
-                        headline(r), label = "headline",
-                        transitionSpec = { (fadeIn(tween(260)) + slideInVertically(tween(260)) { it / 3 }) togetherWith fadeOut(tween(140)) },
-                    ) { text ->
-                        Text(text, color = Palette.text, fontFamily = Fonts.display, fontSize = 54.sp, lineHeight = 56.sp, letterSpacing = (-0.8).sp)
-                    }
-            }
-            // Status on the left; money saved over the car's life on the right, visible without scrolling.
-            val lifetime = remember(readings, prefs) { com.anandu.windsor.domain.Lifetimes.compute(readings, prefs) }
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Box(Modifier.weight(1f)) { ConnectionPill(connection, busy ?: stamp) }
-                lifetime?.let { l ->
-                    Column(
-                        Modifier.clip(RoundedCornerShape(6.dp))
-                            .clickable(role = Role.Button, onClickLabel = "Open history") { NavState.tripsMode = 1; onOpen(Dest.TRIPS) }
-                            .padding(horizontal = 4.dp, vertical = 2.dp),
-                        horizontalAlignment = Alignment.End,
-                    ) {
-                        Text(Fmt.rs(l.saved), color = Palette.green, fontFamily = Fonts.display, fontSize = 28.sp, lineHeight = 30.sp)
-                        Caption("saved vs petrol", color = Palette.green, size = 10.sp)
-                    }
-                }
-            }
+            ConnectionPill(connection, busy ?: stamp)
 
             if (r == null) {
                 CarStage(carImage, charging = false)
@@ -182,7 +144,10 @@ fun HomeScreen(vm: AppViewModel, onOpen: (Dest) -> Unit) {
 
             AttentionBanner(r, open, enabled = busy == null && account?.pinHash != null, windows = caps.windowParamIds.isNotEmpty(), onFix = ::fix)
 
-            CarStage(carImage, charging = r.charging == true)
+            CarStage(carImage, charging = r.charging == true) {
+                val (label, tone) = vehicleStatus(r)
+                StatusChip(label, tone, if (r.charging == true) Icons.Outlined.Bolt else null)
+            }
 
             val live = remember(readings) {
                 val from = System.currentTimeMillis() - 8 * 24 * 3_600_000L
@@ -198,68 +163,83 @@ fun HomeScreen(vm: AppViewModel, onOpen: (Dest) -> Unit) {
             val lagging = Tyres.lagging(r, prefs.tyreGapPsi)
             val slowTyre = remember(readings.size, readings.lastOrNull()?.timeMs) { Tyres.slowLoss(readings) }
             val volts = r.auxVoltage?.takeIf { it > 0 }
-            Column(Modifier.appear(1), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    GlanceTile(
-                        if (r.locked == false) Icons.Outlined.LockOpen else Icons.Outlined.Lock, "Security",
-                        when (r.locked) { true -> "Locked"; false -> "Unlocked"; null -> "—" },
-                        when (open.size) { 0 -> "Everything closed"; 1 -> "${open[0]} open"; else -> "${open.size} things open" },
-                        Modifier.weight(1f), tint = if (r.locked == false || open.isNotEmpty()) Palette.amber else Palette.cyan,
-                    ) { onOpen(Dest.CONTROLS) }
-                    GlanceTile(
-                        if (climate) Icons.Outlined.AcUnit else Icons.Outlined.Thermostat, "Cabin",
-                        r.interiorTemp?.let { "$it°C inside" } ?: "—",
-                        listOfNotNull(r.exteriorTemp?.let { "$it° outside" }, if (climate) "AC running" else "AC off").joinToString(" · "),
-                        Modifier.weight(1f), tint = if (climate) Palette.lime else Palette.cyan,
-                    ) { onOpen(Dest.CONTROLS) }
-                }
-                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    GlanceTile(
-                        WIcons.Tyre, "Tyres",
-                        when {
-                            knownPsi.isEmpty() -> "—"
-                            lowTyres > 0 -> "Low pressure"
-                            lagging.isNotEmpty() -> "One tyre lower"
-                            slowTyre != null -> "One to watch"
-                            else -> "All normal"
-                        },
-                        when {
-                            knownPsi.isEmpty() -> "No reading yet"
-                            slowTyre != null && lowTyres == 0 && lagging.isEmpty() ->
-                                "%s −%.0f psi".format(com.anandu.windsor.domain.Tyres.NAMES[slowTyre.index], slowTyre.drop)
-                            else -> "%.0f–%.0f psi".format(knownPsi.min(), knownPsi.max())
-                        },
-                        Modifier.weight(1f), tint = when { lowTyres > 0 -> Palette.red; lagging.isNotEmpty() || slowTyre != null -> Palette.amber; else -> Palette.cyan },
-                    ) { onOpen(Dest.HEALTH) }
-                    GlanceTile(
-                        WIcons.CarBattery, "12V battery",
-                        volts?.let { "%.1f V".format(it) } ?: "—",
-                        when { volts == null -> "No reading yet"; volts < prefs.auxLowVolts -> "Weak"; volts < 12.2 -> "A little low"; else -> "Healthy" },
-                        Modifier.weight(1f), tint = when { volts == null -> Palette.cyan; volts < prefs.auxLowVolts -> Palette.red; volts < 12.2 -> Palette.amber; else -> Palette.cyan },
-                    ) { onOpen(Dest.HEALTH) }
-                }
-                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    GlanceTile(
-                        Icons.Outlined.Route, "Today",
-                        Fmt.km(today?.km ?: 0.0),
-                        today?.kmPerKwh?.let { "%.1f km per kWh".format(it) } ?: if ((today?.km ?: 0.0) > 0.05) "Efficiency not measured" else "No driving yet",
-                        Modifier.weight(1f),
-                    ) { NavState.tripsMode = 1; onOpen(Dest.TRIPS) }
-                    GlanceTile(
-                        Icons.Outlined.LocationOn, "Location",
-                        if (r.carOn) "On the move" else "Parked",
-                        if (r.latitude == null) "No GPS position yet" else "Open in Maps",
-                        Modifier.weight(1f),
-                    ) {
-                        val lat = r.latitude
-                        val lon = r.longitude
-                        if (lat == null || lon == null) vm.say("The car hasn't reported its position yet.")
-                        else runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("geo:$lat,$lon?q=$lat,$lon(My Windsor)"))) }
+            val tileRow = Modifier.fillMaxWidth().height(IntrinsicSize.Min)
+            Column(Modifier.appear(1)) {
+                SectionTitle("Vehicle status")
+                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Row(tileRow, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                        GlanceTile(
+                            if (r.locked == false) Icons.Outlined.LockOpen else Icons.Outlined.Lock, "Security",
+                            when (r.locked) { true -> "Locked"; false -> "Unlocked"; null -> "—" },
+                            when (open.size) { 0 -> "Everything closed"; 1 -> "${open[0]} open"; else -> "${open.size} things open" },
+                            Modifier.weight(1f).fillMaxHeight(), tint = if (r.locked == false || open.isNotEmpty()) Palette.amber else Palette.cyan,
+                        ) { onOpen(Dest.CONTROLS) }
+                        GlanceTile(
+                            if (climate) Icons.Outlined.AcUnit else Icons.Outlined.Thermostat, "Cabin",
+                            r.interiorTemp?.let { "$it°C inside" } ?: "—",
+                            listOfNotNull(r.exteriorTemp?.let { "$it° outside" }, if (climate) "AC running" else "AC off").joinToString(" · "),
+                            Modifier.weight(1f).fillMaxHeight(), tint = if (climate) Palette.lime else Palette.cyan,
+                        ) { onOpen(Dest.CONTROLS) }
+                    }
+                    Row(tileRow, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                        GlanceTile(
+                            WIcons.Tyre, "Tyres",
+                            when {
+                                knownPsi.isEmpty() -> "—"
+                                lowTyres > 0 -> "Low pressure"
+                                lagging.isNotEmpty() -> "One tyre lower"
+                                slowTyre != null -> "One to watch"
+                                else -> "All normal"
+                            },
+                            when {
+                                knownPsi.isEmpty() -> "No reading yet"
+                                slowTyre != null && lowTyres == 0 && lagging.isEmpty() ->
+                                    "%s −%.0f psi".format(com.anandu.windsor.domain.Tyres.NAMES[slowTyre.index], slowTyre.drop)
+                                else -> "%.0f–%.0f psi".format(knownPsi.min(), knownPsi.max())
+                            },
+                            Modifier.weight(1f).fillMaxHeight(), tint = when { lowTyres > 0 -> Palette.red; lagging.isNotEmpty() || slowTyre != null -> Palette.amber; else -> Palette.cyan },
+                        ) { onOpen(Dest.HEALTH) }
+                        GlanceTile(
+                            WIcons.CarBattery, "12V battery",
+                            volts?.let { "%.1f V".format(it) } ?: "—",
+                            when { volts == null -> "No reading yet"; volts < prefs.auxLowVolts -> "Weak"; volts < 12.2 -> "A little low"; else -> "Healthy" },
+                            Modifier.weight(1f).fillMaxHeight(), tint = when { volts == null -> Palette.cyan; volts < prefs.auxLowVolts -> Palette.red; volts < 12.2 -> Palette.amber; else -> Palette.cyan },
+                        ) { onOpen(Dest.HEALTH) }
+                    }
+                    Row(tileRow, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                        GlanceTile(
+                            Icons.Outlined.Route, "Today",
+                            Fmt.km(today?.km ?: 0.0),
+                            today?.kmPerKwh?.let { "%.1f km per kWh".format(it) } ?: if ((today?.km ?: 0.0) > 0.05) "Efficiency not measured" else "No driving yet",
+                            Modifier.weight(1f).fillMaxHeight(),
+                        ) { NavState.tripsMode = 1; onOpen(Dest.TRIPS) }
+                        GlanceTile(
+                            Icons.Outlined.LocationOn, "Location",
+                            if (r.carOn) "On the move" else "Parked",
+                            if (r.latitude == null) "No GPS position yet" else "Open in Maps",
+                            Modifier.weight(1f).fillMaxHeight(),
+                        ) {
+                            val lat = r.latitude
+                            val lon = r.longitude
+                            if (lat == null || lon == null) vm.say("The car hasn't reported its position yet.")
+                            else runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("geo:$lat,$lon?q=$lat,$lon(My Windsor)"))) }
+                        }
                     }
                 }
             }
 
             Box(Modifier.appear(2)) { RightNowCard(r) }
+            val lifetime = remember(readings, prefs) { com.anandu.windsor.domain.Lifetimes.compute(readings, prefs) }
+            lifetime?.let { savings ->
+                GlassCard(padding = 12.dp) {
+                    ListRow(
+                        Icons.Outlined.AccountBalanceWallet, "Saved vs petrol", "View trip history",
+                        tint = Palette.green, iconFilled = true,
+                        onClick = { NavState.tripsMode = 1; onOpen(Dest.TRIPS) },
+                        trailing = { Text(Fmt.rs(savings.saved), color = Palette.green, fontSize = 20.sp, fontWeight = FontWeight.SemiBold) },
+                    )
+                }
+            }
 
             if (lastError != null && busy == null) Muted("Last refresh problem: $lastError")
             Gap(8.dp)
@@ -298,15 +278,13 @@ private fun RightNowCard(r: Reading) {
     }
 }
 
-/** One short sentence for the big heading: the most useful thing to know right now. */
-private fun headline(r: Reading?): String = when {
-    r == null -> "Connecting…"
-    r.charging == true -> "Charging up"
-    r.openItems.isNotBlank() -> "Something's open"
-    r.locked == false -> "Unlocked"
-    (r.socPct ?: 100.0) < 20 -> "Charge soon"
-    r.carOn -> "On the move"
-    else -> "Ready to drive"
+private fun vehicleStatus(r: Reading): Pair<String, Tone> = when {
+    r.charging == true -> "Charging" to Tone.GREEN
+    r.openItems.isNotBlank() -> "Vehicle open" to Tone.AMBER
+    r.locked == false -> "Unlocked" to Tone.AMBER
+    (r.socPct ?: 100.0) < 20 -> "Charge soon" to Tone.ROSE
+    r.carOn -> "Vehicle on" to Tone.CYAN
+    else -> "Parked" to Tone.SLATE
 }
 
 /**
@@ -343,7 +321,8 @@ private fun AttentionBanner(r: Reading, open: List<String>, enabled: Boolean, wi
             )
             if (fix != null && enabled) {
                 Box(
-                    Modifier.height(40.dp).clip(RoundedCornerShape(5.dp)).background(Palette.red).clickable(role = Role.Button) { onFix(fix) }.padding(horizontal = 16.dp),
+                    Modifier.heightIn(min = 48.dp).clip(ButtonShape).background(Palette.red)
+                        .clickable(role = Role.Button) { onFix(fix) }.padding(horizontal = 16.dp, vertical = 6.dp),
                     contentAlignment = Alignment.Center,
                 ) { Text(fix.label, color = Palette.ink, fontSize = 13.sp, fontWeight = FontWeight.SemiBold) }
             }

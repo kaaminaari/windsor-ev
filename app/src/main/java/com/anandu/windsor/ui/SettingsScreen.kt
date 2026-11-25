@@ -70,7 +70,7 @@ fun SettingsScreen(vm: AppViewModel, onBack: () -> Unit) {
         Modifier.fillMaxSize().verticalScroll(rememberScrollState()).imePadding().padding(horizontal = 16.dp, vertical = 12.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        TopBar("Settings", "Set it up once, then forget it", onBack = onBack)
+        TopBar("Settings", onBack = onBack)
 
         SectionHeader("Alerts", "What the app tells you about")
 

@@ -23,6 +23,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -36,6 +37,8 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -46,57 +49,46 @@ import androidx.compose.ui.unit.sp
 import java.text.NumberFormat
 import java.util.Locale
 
-/** Sheets and large surfaces. */
-val CardShape = RoundedCornerShape(10.dp)
-/** Tiles: crisp, like a printed card. */
-val TileShape = RoundedCornerShape(6.dp)
-/** Tags: almost square, like a label-maker strip. */
-val ChipShape = RoundedCornerShape(3.dp)
-/** Material buttons get the same softly squared corners as the app's own buttons. */
-val ButtonShape = RoundedCornerShape(8.dp)
+val CardShape = RoundedCornerShape(20.dp)
+val TileShape = RoundedCornerShape(16.dp)
+val ChipShape = RoundedCornerShape(12.dp)
+val ButtonShape = RoundedCornerShape(14.dp)
 
-/**
- * A tile of raised paper. Used for the small boxes (home tiles, command buttons, stat tiles);
- * sections themselves have no box at all, only a rule above them.
- */
-fun Modifier.glass(shape: androidx.compose.ui.graphics.Shape = TileShape, border: Color = Color.Unspecified): Modifier = this
+/** A raised panel used by dashboard tiles, command buttons, and cards. */
+fun Modifier.glass(shape: androidx.compose.ui.graphics.Shape = TileShape, border: Color = Palette.hairline): Modifier = this
     .clip(shape)
     .background(Palette.surface)
     .then(if (border != Color.Unspecified) Modifier.border(1.dp, border, shape) else Modifier)
 
-/** A printed hairline rule. */
+/** Separates rows within a panel. */
 @Composable
 fun Rule(modifier: Modifier = Modifier, color: Color = Palette.hairline) =
     Box(modifier.fillMaxWidth().height(1.dp).background(color))
 
-/** The small caps caption used for every label: mono, spaced, quiet. */
+/** Compact labels for metrics, units, and status. */
 @Composable
 fun Caption(text: String, modifier: Modifier = Modifier, color: Color = Palette.muted, size: TextUnit = 11.sp, maxLines: Int = 1) =
     Text(
         text.uppercase(), modifier = modifier, color = color, fontFamily = Fonts.mono, fontSize = size,
-        fontWeight = FontWeight.Medium, letterSpacing = 0.3.sp, maxLines = maxLines, overflow = TextOverflow.Ellipsis,
+        fontWeight = FontWeight.Medium, letterSpacing = 0.5.sp, maxLines = maxLines, overflow = TextOverflow.Ellipsis,
     )
 
-/**
- * A section of a page: a rule across the top, then the content. No box, no fill: on paper the
- * rule and the caption are enough to group things, the way a printed spec sheet does it.
- */
 @Composable
 fun GlassCard(modifier: Modifier = Modifier, padding: Dp = 16.dp, content: @Composable ColumnScope.() -> Unit) {
-    Column(modifier.fillMaxWidth()) {
-        Rule(color = Palette.text.copy(alpha = 0.85f))
-        Column(Modifier.fillMaxWidth().padding(top = maxOf(padding, 12.dp), bottom = padding / 2), content = content)
-    }
+    Column(modifier.fillMaxWidth().glass(CardShape).padding(padding), content = content)
 }
 
 @Composable
 fun SectionTitle(title: String, icon: ImageVector? = null, right: (@Composable () -> Unit)? = null) {
     Row(Modifier.fillMaxWidth().padding(bottom = 14.dp), verticalAlignment = Alignment.CenterVertically) {
         if (icon != null) {
-            Icon(icon, null, tint = Palette.muted, modifier = Modifier.size(15.dp))
+            Icon(icon, null, tint = Palette.cyan, modifier = Modifier.size(18.dp))
             HGap(8.dp)
         }
-        Caption(title, Modifier.weight(1f), color = Palette.text)
+        Text(
+            title, Modifier.weight(1f).semantics { heading() }, color = Palette.text,
+            fontSize = 17.sp, lineHeight = 21.sp, fontWeight = FontWeight.SemiBold,
+        )
         right?.invoke()
     }
 }
@@ -114,7 +106,7 @@ fun Stat(label: String, value: String, modifier: Modifier = Modifier, valueColor
     Column(modifier) {
         Caption(label, size = 10.sp, maxLines = 2)
         Gap(2.dp)
-        Text(value, color = valueColor, fontFamily = Fonts.display, fontSize = 24.sp, maxLines = 1, softWrap = false, overflow = TextOverflow.Clip, style = tabular())
+        Text(value, color = valueColor, fontFamily = Fonts.display, fontSize = 21.sp, fontWeight = FontWeight.SemiBold, style = tabular())
         if (sub != null) Text(sub, color = Palette.muted, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
     }
 }
@@ -131,14 +123,14 @@ fun StatRow(vararg stats: Triple<String, String, Color>) {
 fun StatTile(label: String, value: String, modifier: Modifier = Modifier, valueColor: Color = Palette.text, valueSize: TextUnit = 26.sp) {
     Column(modifier.glass().padding(horizontal = 12.dp, vertical = 10.dp)) {
         Caption(label, size = 10.sp)
-        Text(value, color = valueColor, fontFamily = Fonts.display, fontSize = valueSize, maxLines = 1, softWrap = false, overflow = TextOverflow.Clip, style = tabular())
+        Text(value, color = valueColor, fontFamily = Fonts.display, fontSize = valueSize, fontWeight = FontWeight.SemiBold, style = tabular())
     }
 }
 
-/** A big serif figure with its unit set small in mono beside it ("66 %", "279 km"). */
+/** A prominent reading with a baseline-aligned unit. */
 @Composable
 fun BigNumber(value: String, unit: String, size: TextUnit = 46.sp, color: Color = Palette.text) {
-    val big = tabular().copy(fontFamily = Fonts.display, fontSize = size * 1.25f, fontWeight = FontWeight.Normal, letterSpacing = (-0.5).sp, lineHeight = size * 1.25f)
+    val big = tabular().copy(fontFamily = Fonts.display, fontSize = size, fontWeight = FontWeight.SemiBold, letterSpacing = (-0.5).sp, lineHeight = size * 1.12f)
     val unitSize = (size.value * 0.26f).coerceAtLeast(12f).sp
     Row {
         FlowNumber(value, big, color, Modifier.alignByBaseline())
@@ -150,24 +142,25 @@ fun BigNumber(value: String, unit: String, size: TextUnit = 46.sp, color: Color 
 }
 
 enum class Tone(val fg: Color, val bg: Color, val border: Color) {
-    SLATE(Palette.text, Palette.surfaceHigh, Palette.outline),
-    CYAN(Palette.lime, Palette.lime.copy(alpha = 0.10f), Palette.lime.copy(alpha = 0.45f)),
+    SLATE(Palette.text, Palette.surfaceHigh, Palette.hairline),
+    CYAN(Palette.cyan, Palette.cyan.copy(alpha = 0.11f), Palette.cyan.copy(alpha = 0.34f)),
     GREEN(Palette.green, Palette.green.copy(alpha = 0.10f), Palette.green.copy(alpha = 0.45f)),
     AMBER(Palette.amber, Palette.amber.copy(alpha = 0.10f), Palette.amber.copy(alpha = 0.45f)),
     ROSE(Palette.red, Palette.red.copy(alpha = 0.10f), Palette.red.copy(alpha = 0.45f)),
 }
 
-/** A printed tag: a thin outline, a mark or an icon, and the words in mono caps. */
+/** A status is identified by its text as well as its color and icon. */
 @Composable
 fun StatusChip(text: String, tone: Tone = Tone.SLATE, icon: ImageVector? = null) {
     Row(
-        Modifier.clip(ChipShape).border(1.dp, tone.border, ChipShape).padding(horizontal = 8.dp, vertical = 5.dp),
+        Modifier.clip(ChipShape).background(tone.bg).border(1.dp, tone.border, ChipShape)
+            .padding(horizontal = 10.dp, vertical = 5.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         if (icon != null) Icon(icon, null, tint = tone.fg, modifier = Modifier.size(13.dp))
-        else Box(Modifier.size(6.dp).background(tone.fg))
+        else Box(Modifier.size(6.dp).background(tone.fg, CircleShape))
         HGap(6.dp)
-        Caption(text, color = tone.fg, size = 11.sp)
+        Text(text, color = tone.fg, fontSize = 12.sp, lineHeight = 15.sp, fontWeight = FontWeight.Medium)
     }
 }
 
@@ -175,10 +168,11 @@ fun StatusChip(text: String, tone: Tone = Tone.SLATE, icon: ImageVector? = null)
 @Composable
 fun Pill(text: String, color: Color) {
     Row(
-        Modifier.clip(ChipShape).border(1.dp, color.copy(alpha = 0.45f), ChipShape).padding(horizontal = 8.dp, vertical = 5.dp),
+        Modifier.clip(ChipShape).background(color.copy(alpha = 0.10f))
+            .border(1.dp, color.copy(alpha = 0.35f), ChipShape).padding(horizontal = 10.dp, vertical = 5.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Box(Modifier.size(6.dp).background(color))
+        Box(Modifier.size(6.dp).background(color, CircleShape))
         HGap(6.dp)
         Caption(text, color = color, size = 11.sp)
     }

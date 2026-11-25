@@ -53,9 +53,8 @@ class MainActivity : FragmentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        // Black background, so light status- and navigation-bar icons.
         enableEdgeToEdge(
-            statusBarStyle = androidx.activity.SystemBarStyle.light(android.graphics.Color.TRANSPARENT, android.graphics.Color.TRANSPARENT),
+            statusBarStyle = androidx.activity.SystemBarStyle.dark(android.graphics.Color.TRANSPARENT),
             navigationBarStyle = androidx.activity.SystemBarStyle.dark(android.graphics.Color.TRANSPARENT),
         )
         preferHighestRefreshRate()
@@ -117,8 +116,7 @@ private fun Root(vm: AppViewModel) {
     // Back leaves Settings for the screen it was opened from, and any other tab for Home, before leaving the app.
     BackHandler(enabled = account != null && dest != Dest.HOME) { tab = if (dest == Dest.SETTINGS) cameFrom else Dest.HOME.ordinal }
 
-    // Pure black behind everything, so when a drawer opens and the app steps back, the edges fall into black.
-    Box(Modifier.fillMaxSize().background(androidx.compose.ui.graphics.Color.Black)) {
+    Box(Modifier.fillMaxSize().background(Palette.night)) {
         DepthHost {
             Scaffold(
                 containerColor = Palette.background,

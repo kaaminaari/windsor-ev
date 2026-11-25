@@ -8,44 +8,45 @@ import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.snap
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Bolt
-import androidx.compose.material.icons.outlined.CheckCircle
 import androidx.compose.material.icons.outlined.DirectionsCar
 import androidx.compose.material.icons.outlined.Power
 import androidx.compose.material.icons.outlined.Schedule
 import androidx.compose.material.icons.outlined.Warning
-import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil.compose.SubcomposeAsyncImage
@@ -55,56 +56,59 @@ import com.anandu.windsor.store.Reading
 import kotlin.math.roundToInt
 import com.anandu.windsor.domain.Durations
 
-private fun socColor(soc: Double?, charging: Boolean): List<Color> = when {
-    charging -> listOf(Palette.lime, Palette.lime)
-    soc == null -> listOf(Palette.faint, Palette.faint)
-    soc < 20 -> listOf(Palette.red, Palette.red)
-    soc < 40 -> listOf(Palette.amber, Palette.amber)
-    else -> listOf(Palette.text, Palette.text)
+private fun socColor(soc: Double?, charging: Boolean): Color = when {
+    charging -> Palette.lime
+    soc == null -> Palette.faint
+    soc < 20 -> Palette.red
+    soc < 40 -> Palette.amber
+    else -> Palette.cyan
 }
 
-/**
- * The car on its stage: it glides in once when the screen opens, stands on a pool of aqua light,
- * and the light turns lime and breathes while it charges.
- */
 @Composable
-fun CarStage(imageUrl: String?, charging: Boolean, modifier: Modifier = Modifier) {
+fun CarStage(
+    imageUrl: String?,
+    charging: Boolean,
+    modifier: Modifier = Modifier,
+    status: (@Composable () -> Unit)? = null,
+) {
     val reduced = reducedMotion()
     val enter = remember { Animatable(if (reduced) 1f else 0f) }
-    LaunchedEffect(Unit) { if (!reduced) enter.animateTo(1f, tween(750, easing = FastOutSlowInEasing)) }
-    Box(modifier.fillMaxWidth().height(230.dp)) {
-        if (charging && !reduced) BreathingFloor() else Floor(if (charging) Palette.lime else Palette.glow, if (charging) 0.26f else 0.22f, Modifier.fillMaxSize())
-        // Bigger than its box and nudged right, so the car runs off the edge like a hero shot.
-        CarPicture(
-            imageUrl,
-            Modifier.fillMaxSize().graphicsLayer {
-                scaleX = 1.22f; scaleY = 1.22f
-                translationX = size.width * 0.09f + (1f - enter.value) * size.width * 0.18f
-                translationY = -size.height * 0.02f
-                alpha = enter.value
-            },
-        )
+    LaunchedEffect(reduced) {
+        if (reduced) enter.snapTo(1f) else enter.animateTo(1f, tween(520, easing = FastOutSlowInEasing))
     }
-}
-
-@Composable
-private fun Floor(color: Color, strength: Float, modifier: Modifier) {
-    Canvas(modifier) {
-        val cy = size.height * 0.9f
-        drawOval(
-            Brush.radialGradient(listOf(color.copy(alpha = strength), Color.Transparent), center = Offset(size.width * 0.56f, cy), radius = size.width * 0.5f),
-            topLeft = Offset(size.width * 0.08f, cy - size.height * 0.06f),
-            size = Size(size.width * 0.92f, size.height * 0.12f),
-        )
+    val accent = if (charging) Palette.lime else Palette.cyan
+    Box(modifier.fillMaxWidth().clip(CardShape).border(1.dp, Palette.hairline, CardShape)) {
+        Canvas(Modifier.matchParentSize()) {
+            drawRect(Brush.verticalGradient(listOf(Palette.surfaceHigh, Palette.night)))
+            val centre = Offset(size.width / 2f, size.height * 0.77f)
+            drawCircle(Brush.radialGradient(listOf(accent.copy(alpha = 0.20f), Color.Transparent), centre, size.width * 0.58f), center = centre, radius = size.width * 0.58f)
+            repeat(3) { index ->
+                val width = size.width * (0.55f + index * 0.22f)
+                val height = size.height * (0.17f + index * 0.055f)
+                drawOval(
+                    color = accent.copy(alpha = 0.20f - index * 0.048f),
+                    topLeft = Offset((size.width - width) / 2f, centre.y - height / 2f),
+                    size = Size(width, height),
+                    style = Stroke(1.dp.toPx()),
+                )
+            }
+        }
+        Column(Modifier.fillMaxWidth().padding(12.dp)) {
+            if (status != null) {
+                status()
+                Gap(6.dp)
+            }
+            CarPicture(
+                imageUrl,
+                Modifier.fillMaxWidth().height(if (status == null) 172.dp else 145.dp)
+                    .padding(horizontal = 6.dp)
+                    .graphicsLayer {
+                        translationY = (1f - enter.value) * 12.dp.toPx()
+                        alpha = enter.value
+                    },
+            )
+        }
     }
-}
-
-/** The charging floor light, fading in and out. Only composed while charging, so nothing animates otherwise. */
-@Composable
-private fun BreathingFloor() {
-    val glow = rememberInfiniteTransition(label = "floor")
-        .animateFloat(0.5f, 1f, infiniteRepeatable(tween(1800, easing = FastOutSlowInEasing), RepeatMode.Reverse), label = "floorA")
-    Floor(Palette.lime, 0.30f, Modifier.fillMaxSize().graphicsLayer { alpha = glow.value })
 }
 
 /** Battery %, range, the bar, and what the battery is doing, in one card. */
@@ -114,29 +118,20 @@ fun BatteryCard(r: Reading, eta: ChargeEta.Eta?, addedKwh: Double?, live: com.an
     val charging = r.charging == true
     val plugged = r.pluggedIn == true
     val soc = r.socPct
-    GlassCard(padding = 20.dp) {
-        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.Bottom) {
-            Column(Modifier.weight(1f)) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    if (charging) {
-                        Icon(Icons.Outlined.Bolt, null, tint = Palette.lime, modifier = Modifier.size(14.dp))
-                        HGap(4.dp)
-                    }
-                    Caption(
-                        when { charging -> "Charging"; plugged -> "Plugged in"; else -> "Battery" },
-                        color = if (charging) Palette.lime else Palette.text,
-                    )
+    GlassCard(padding = 16.dp) {
+        BoxWithConstraints(Modifier.fillMaxWidth()) {
+            val stack = maxWidth < 254.dp || LocalDensity.current.fontScale > 1.3f
+            FlowRow(
+                Modifier.fillMaxWidth(), maxItemsInEachRow = if (stack) 1 else 2,
+                horizontalArrangement = Arrangement.spacedBy(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                Column(Modifier.weight(1f)) {
+                    Caption("Battery level")
+                    BigNumber(soc?.let { it.roundToInt().toString() } ?: "—", "%", size = 56.sp, color = socColor(soc, charging))
                 }
-                BigNumber(soc?.let { it.roundToInt().toString() } ?: "—", "%", size = 76.sp)
-            }
-            Column(horizontalAlignment = Alignment.End) {
-                Caption("Range")
-                BigNumber(r.rangeKm?.let { it.roundToInt().toString() } ?: "—", " km", size = 36.sp)
-                // The same battery at the rate you actually drive: this (or the last) trip's km/kWh.
-                live?.rangeKm?.let { km ->
-                    Gap(6.dp)
-                    Caption("At ${live.sourceLabel} rate")
-                    BigNumber(km.roundToInt().toString(), " km", size = 26.sp)
+                Column(Modifier.weight(1f)) {
+                    Caption("Estimated range")
+                    BigNumber(r.rangeKm?.let { it.roundToInt().toString() } ?: "—", "km", size = 50.sp)
                 }
             }
         }
@@ -165,11 +160,11 @@ fun BatteryCard(r: Reading, eta: ChargeEta.Eta?, addedKwh: Double?, live: com.an
                 else -> {}
             }
         }
-        // Plain readouts under the gauge, the way a cluster prints its trip lines: no boxes.
         Gap(10.dp)
-        Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Readout("${Fmt.kwh(r.energyKwh)} in the battery")
             live?.let {
+                it.rangeKm?.let { km -> Readout("${km.roundToInt()} km at ${it.sourceLabel} rate") }
                 Readout(
                     "%.1f km/kWh %s".format(it.kmPerKwh, when {
                         it.tripKm != null -> "over ${it.sourceLabel}'s ${Fmt.km(it.tripKm)}"
@@ -195,26 +190,21 @@ fun BatteryCard(r: Reading, eta: ChargeEta.Eta?, addedKwh: Double?, live: com.an
 
 @Composable
 private fun SocBar(soc: Double?, charging: Boolean) {
-    val f by animateFloatAsState(((soc ?: 0.0) / 100).toFloat().coerceIn(0f, 1f), tween(900, easing = FastOutSlowInEasing), label = "socBar")
-    val colors = socColor(soc, charging)
-    // A printed scale: fifty fine ticks, every tenth one taller, inked up to the charge level, with
-    // the quarter marks numbered underneath.
-    val ticks = 50
-    Column {
-        Canvas(Modifier.fillMaxWidth().height(26.dp)) {
-            val step = size.width / (ticks - 1)
-            val w = 2.dp.toPx()
-            for (i in 0 until ticks) {
-                val major = i % 5 == 0 || i == ticks - 1
-                val th = if (major) size.height else size.height * 0.62f
-                val x = (i * step - w / 2).coerceIn(0f, size.width - w)
-                val lit = i.toFloat() / (ticks - 1) <= f && f > 0f
-                drawRect(if (lit) colors.first() else Palette.text.copy(alpha = 0.14f), Offset(x, size.height - th), Size(w, th))
-            }
-        }
-        Gap(4.dp)
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-            listOf("0", "25", "50", "75", "100").forEach { Text(it, color = Palette.faint, fontFamily = Fonts.mono, fontSize = 9.sp) }
+    val f by animateFloatAsState(
+        ((soc ?: 0.0) / 100).toFloat().coerceIn(0f, 1f),
+        if (reducedMotion()) snap() else tween(600, easing = FastOutSlowInEasing), label = "socBar",
+    )
+    val color = socColor(soc, charging)
+    Canvas(Modifier.fillMaxWidth().height(12.dp)) {
+        val segments = 12
+        val gap = minOf(3.dp.toPx(), size.width / (segments * 2))
+        val width = (size.width - gap * (segments - 1)) / segments
+        val corner = CornerRadius(3.dp.toPx())
+        repeat(segments) { index ->
+            val left = Offset(index * (width + gap), 0f)
+            val fill = (f * segments - index).coerceIn(0f, 1f)
+            drawRoundRect(Palette.surfaceHigh, left, Size(width, size.height), corner)
+            if (fill > 0f) drawRoundRect(color, left, Size(width * fill, size.height), corner)
         }
     }
 }

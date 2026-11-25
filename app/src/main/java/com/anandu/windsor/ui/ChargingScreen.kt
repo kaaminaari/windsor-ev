@@ -34,6 +34,8 @@ import androidx.compose.ui.unit.sp
 import com.anandu.windsor.domain.History
 import com.anandu.windsor.domain.Stats
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Bolt
+import androidx.compose.material.icons.outlined.EvStation
 import androidx.compose.material.icons.outlined.ShowChart
 import com.anandu.windsor.store.ChargeSession
 import java.time.Instant
@@ -52,7 +54,7 @@ fun ChargingScreen(vm: AppViewModel, onOpen: (Dest) -> Unit) {
     val slabOn = com.anandu.windsor.domain.Tariff.slabs(prefs).isNotEmpty()
 
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
-        TopBar("Charging", "What charging costs, session by session") {
+        TopBar("Charging") {
             RoundIconButton(Icons.Outlined.Settings, "Settings", { onOpen(Dest.SETTINGS) })
         }
 
@@ -63,18 +65,24 @@ fun ChargingScreen(vm: AppViewModel, onOpen: (Dest) -> Unit) {
             val eta = remember(lr, allReadings.size, prefs.targetSocPct) {
                 com.anandu.windsor.domain.ChargeEta.estimate(lr, allReadings.takeLast(40), Stats.latestCapacity(allReadings), prefs.targetSocPct)
             }
-            BatteryCard(lr, eta, sessions.firstOrNull { it.endMs == null }?.energyAddedKwh)
+            Column {
+                SectionTitle("Charging now", icon = Icons.Outlined.Bolt)
+                BatteryCard(lr, eta, sessions.firstOrNull { it.endMs == null }?.energyAddedKwh)
+            }
         }
 
-
-        SectionCard("This month") {
+        SectionCard("This month", icon = Icons.Outlined.EvStation) {
             val kwh = thisMonth.sumOf { it.energyAddedKwh ?: 0.0 }
             val cost = thisMonth.sumOf { costs[it.id] ?: 0.0 }
             val homeShare = thisMonth.filter { !it.isPublic }.sumOf { it.energyAddedKwh ?: 0.0 }
+            Caption("Charging cost")
+            Text(Fmt.rs(cost), color = Palette.cyan, fontSize = 38.sp, fontWeight = FontWeight.SemiBold, style = tabular())
+            Gap(12.dp)
+            Rule()
+            Gap(12.dp)
             StatRow(
                 Triple("Sessions", thisMonth.size.toString(), Palette.text),
                 Triple("Energy added", Fmt.kwh(kwh), Palette.text),
-                Triple("Cost", Fmt.rs(cost), Palette.green),
             )
             if (kwh > 0) {
                 Gap(8.dp)
@@ -128,7 +136,7 @@ fun ChargingScreen(vm: AppViewModel, onOpen: (Dest) -> Unit) {
                 Muted("No charging seen yet. Sessions are recorded automatically when the app sees the car charging.")
             }
             sessions.forEachIndexed { i, s ->
-                if (i > 0) HorizontalDivider(color = Palette.outline)
+                if (i > 0) HorizontalDivider(color = Palette.hairline)
                 SessionRow(s, costs[s.id]) { editing = s }
             }
         }

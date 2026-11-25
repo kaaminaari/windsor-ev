@@ -4,6 +4,7 @@ import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.animation.togetherWith
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -189,15 +190,16 @@ private fun MonthCalendar(month: YearMonth, byDate: Map<LocalDate, DayStats>, to
                         Column(
                             Modifier.fillMaxSize()
                                 .background(
-                                    if (km > 0.05) Palette.green.copy(alpha = 0.12f + 0.45f * intensity) else Palette.surfaceHigh,
+                                    if (km > 0.05) Palette.cyan.copy(alpha = 0.10f + 0.20f * intensity) else Palette.surfaceHigh,
                                     RoundedCornerShape(8.dp),
-                                ),
+                                )
+                                .then(if (date == today) Modifier.border(1.dp, Palette.cyan, RoundedCornerShape(8.dp)) else Modifier),
                             horizontalAlignment = Alignment.CenterHorizontally,
                             verticalArrangement = Arrangement.Center,
                         ) {
                             Text(
                                 "$dayNum", fontSize = 11.sp,
-                                color = if (date == today) Palette.green else Palette.muted,
+                                color = if (date == today) Palette.cyan else Palette.muted,
                                 fontWeight = if (date == today) FontWeight.Bold else FontWeight.Normal,
                             )
                             if (km > 0.05) Text("%.0f".format(km), fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
@@ -221,7 +223,7 @@ fun TripsScreen(vm: AppViewModel, onOpen: (Dest) -> Unit) {
             Modifier.padding(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 10.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp),
         ) {
-            TopBar("Trips", if (mode == 0) "Routes, hills, charging and food for your car" else "What you drove and what it cost") {
+            TopBar("Trips") {
                 RoundIconButton(androidx.compose.material.icons.Icons.Outlined.Settings, "Settings", { onOpen(Dest.SETTINGS) })
             }
             Segmented(listOf("Plan a trip", "History"), mode, { NavState.tripsMode = it })
