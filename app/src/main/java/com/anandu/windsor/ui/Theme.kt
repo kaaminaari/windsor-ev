@@ -17,25 +17,25 @@ import androidx.compose.ui.unit.em
 import com.anandu.windsor.R
 
 object Palette {
-    val background = Color(0xFF10161D)
-    val surface = Color(0xFF19232D)
-    val surfaceHigh = Color(0xFF253442)
+    val background = Color(0xFF191B19)
+    val surface = Color(0xFF252824)
+    val surfaceHigh = Color(0xFF32352F)
     val glass = surface
     val glassStrong = surfaceHigh
-    val hairline = Color(0xFF314250)
-    val outline = Color(0xFF728694)
-    val text = Color(0xFFF1F6F8)
-    val muted = Color(0xFFB2C2CE)
-    val faint = Color(0xFF97ACBA)
-    val cyan = Color(0xFF91E5C5)
-    val lime = Color(0xFFB8ED89)
-    val green = Color(0xFFA1E2B4)
-    val amber = Color(0xFFFFCA82)
+    val hairline = Color(0xFF484C43)
+    val outline = Color(0xFF92978A)
+    val text = Color(0xFFF7F4EC)
+    val muted = Color(0xFFC6C8BB)
+    val faint = Color(0xFFA8AE9F)
+    val cyan = Color(0xFFFF995D)
+    val lime = Color(0xFFC2DA8B)
+    val green = Color(0xFFA5D6A4)
+    val amber = Color(0xFFF3CD79)
     val red = Color(0xFFFFA3A2)
     val blue = Color(0xFFABC9FF)
     /** Foreground on a filled accent or warning. */
-    val ink = Color(0xFF10231C)
-    val night = Color(0xFF0C1218)
+    val ink = Color(0xFF271C12)
+    val night = Color(0xFF141613)
     val onNight = text
     val onNightMuted = faint
 }

@@ -79,29 +79,33 @@ fun PlanBody(onOpenSettings: () -> Unit, pvm: PlanViewModel = viewModel()) {
         verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
         val ocm by pvm.ocmKey.collectAsState()
-        if (key == null && ocm == null) {
-            WarningRow(
-                "Using free OpenStreetMap data. Its charger list is thin in India: add a free Open Charge Map key in Settings for many more chargers.",
-                Icons.Outlined.Map, Tone.AMBER,
+        val mapInk = Color(0xFF163668)
+        Column(Modifier.fillMaxWidth().clip(CardShape).background(Color(0xFFE0ECFA)).padding(14.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                Icon(Icons.Outlined.Navigation, null, tint = mapInk, modifier = Modifier.size(18.dp))
+                Text("From your car", color = mapInk, fontWeight = FontWeight.SemiBold)
+            }
+            Gap(12.dp)
+            OutlinedTextField(
+                value = st.query,
+                onValueChange = pvm::type,
+                label = { Text("Destination") },
+                placeholder = { Text("Search for a place") },
+                leadingIcon = { Icon(Icons.Outlined.Search, null, tint = mapInk) },
+                trailingIcon = { if (st.query.isNotEmpty()) IconButton(onClick = pvm::clear) { Icon(Icons.Outlined.Close, "Clear", tint = mapInk) } },
+                singleLine = true,
+                shape = RoundedCornerShape(12.dp),
+                colors = androidx.compose.material3.OutlinedTextFieldDefaults.colors(
+                    focusedContainerColor = Color.White, unfocusedContainerColor = Color.White,
+                    focusedTextColor = mapInk, unfocusedTextColor = mapInk,
+                    focusedLabelColor = mapInk, unfocusedLabelColor = mapInk,
+                    focusedPlaceholderColor = mapInk, unfocusedPlaceholderColor = mapInk,
+                    focusedBorderColor = Color(0xFF2454CB), unfocusedBorderColor = Color(0xFF809ABA),
+                    cursorColor = mapInk,
+                ),
+                modifier = Modifier.fillMaxWidth(),
             )
         }
-
-        // ---------------------------------------------------------- search
-        OutlinedTextField(
-            value = st.query,
-            onValueChange = pvm::type,
-            placeholder = { Text("Where to?") },
-            leadingIcon = { Icon(Icons.Outlined.Search, null, tint = Palette.muted) },
-            trailingIcon = { if (st.query.isNotEmpty()) IconButton(onClick = pvm::clear) { Icon(Icons.Outlined.Close, "Clear", tint = Palette.muted) } },
-            singleLine = true,
-            shape = RoundedCornerShape(12.dp),
-            colors = androidx.compose.material3.OutlinedTextFieldDefaults.colors(
-                focusedContainerColor = Palette.surface, unfocusedContainerColor = Palette.surface,
-                focusedBorderColor = androidx.compose.ui.graphics.Color.Transparent, unfocusedBorderColor = androidx.compose.ui.graphics.Color.Transparent,
-                cursorColor = Palette.cyan,
-            ),
-            modifier = Modifier.fillMaxWidth(),
-        )
         if (st.suggestions.isNotEmpty()) {
             GlassCard(padding = 6.dp) {
                 st.suggestions.forEach { s ->
@@ -131,6 +135,11 @@ fun PlanBody(onOpenSettings: () -> Unit, pvm: PlanViewModel = viewModel()) {
         }
         st.error?.let { WarningRow(it, Icons.Outlined.Warning, Tone.ROSE) }
 
+        if (key == null && ocm == null) {
+            androidx.compose.material3.TextButton(onClick = onOpenSettings) {
+                Text("Improve charger coverage in Settings", color = Palette.blue)
+            }
+        }
         if (st.options.isEmpty()) {
             if (st.working == null && st.destination == null) {
                 Muted("Plans start from where the car is now, with its current battery %. Efficiency comes from your own driving over the last 30 days.")
@@ -139,10 +148,11 @@ fun PlanBody(onOpenSettings: () -> Unit, pvm: PlanViewModel = viewModel()) {
         }
 
         // ---------------------------------------------------------- routes
+        val option = st.options.getOrNull(st.selected) ?: return@Column
+        AtlasTrace(option, st.destination?.name ?: "Selected route")
         SectionHeader("Routes", "Starting at ${Fmt.pct(st.startPct)} · tap one to see it")
         st.options.forEachIndexed { i, o -> RouteCard(o, selected = i == st.selected, fastest = i == 0) { pvm.select(i) } }
 
-        val option = st.options.getOrNull(st.selected) ?: return@Column
         SectionCard("Battery along the way", icon = Icons.Outlined.Terrain) {
             SocChart(option, st.vehicle.usableKwh)
             Gap(8.dp)
@@ -159,7 +169,7 @@ fun PlanBody(onOpenSettings: () -> Unit, pvm: PlanViewModel = viewModel()) {
 
         Button(shape = ButtonShape, 
             onClick = { pvm.navigationUri()?.let { context.startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW, it)) } },
-            colors = ButtonDefaults.buttonColors(containerColor = Palette.cyan, contentColor = Palette.ink),
+            colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF2454CB), contentColor = Color.White),
             modifier = Modifier.fillMaxWidth().height(56.dp),
         ) {
             Icon(Icons.Outlined.Navigation, null)
@@ -182,8 +192,8 @@ private fun RouteCard(o: RouteOption, selected: Boolean, fastest: Boolean, onCli
     val delayMin = r.normalS?.let { ((r.durationS - it) / 60).toLong() }?.takeIf { it >= 5 }
     Column(
         Modifier.fillMaxWidth().pressScale(interaction).clip(CardShape)
-            .background(if (selected) Palette.cyan.copy(alpha = 0.10f) else Palette.surface)
-            .border(1.dp, if (selected) Palette.cyan.copy(alpha = 0.6f) else Palette.hairline, CardShape)
+            .background(if (selected) Palette.blue.copy(alpha = 0.10f) else Palette.surface)
+            .border(1.dp, if (selected) Palette.blue.copy(alpha = 0.6f) else Palette.hairline, CardShape)
             .clickable(interaction, androidx.compose.material3.ripple(), onClick = onClick)
             .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp),

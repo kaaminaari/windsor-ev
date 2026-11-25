@@ -49,10 +49,10 @@ import androidx.compose.ui.unit.sp
 import java.text.NumberFormat
 import java.util.Locale
 
-val CardShape = RoundedCornerShape(20.dp)
-val TileShape = RoundedCornerShape(16.dp)
+val CardShape = RoundedCornerShape(14.dp)
+val TileShape = RoundedCornerShape(10.dp)
 val ChipShape = RoundedCornerShape(12.dp)
-val ButtonShape = RoundedCornerShape(14.dp)
+val ButtonShape = RoundedCornerShape(8.dp)
 
 /** A raised panel used by dashboard tiles, command buttons, and cards. */
 fun Modifier.glass(shape: androidx.compose.ui.graphics.Shape = TileShape, border: Color = Palette.hairline): Modifier = this

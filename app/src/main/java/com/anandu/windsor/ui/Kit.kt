@@ -100,8 +100,9 @@ fun TabBar(selected: Dest, onSelect: (Dest) -> Unit) {
         Row(Modifier.fillMaxWidth().selectableGroup().padding(horizontal = 6.dp, vertical = 4.dp)) {
             tabs.forEach { d ->
                 val on = d == selected
-                val tint by animateColorAsState(if (on) Palette.cyan else Palette.onNightMuted, tween(160), label = "tabTint")
-                val highlight by animateColorAsState(if (on) Palette.cyan.copy(alpha = 0.16f) else Color.Transparent, tween(160), label = "tabHighlight")
+                val accent = if (d == Dest.TRIPS && NavState.tripsMode == 0) Palette.blue else Palette.cyan
+                val tint by animateColorAsState(if (on) accent else Palette.onNightMuted, tween(160), label = "tabTint")
+                val highlight by animateColorAsState(if (on) accent else Color.Transparent, tween(160), label = "tabHighlight")
                 val interaction = remember { MutableInteractionSource() }
                 Column(
                     Modifier.weight(1f).heightIn(min = 56.dp).pressScale(interaction)
@@ -114,8 +115,9 @@ fun TabBar(selected: Dest, onSelect: (Dest) -> Unit) {
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.Center,
                 ) {
+                    Box(Modifier.width(24.dp).height(2.dp).background(highlight, ChipShape))
                     Box(
-                        Modifier.width(44.dp).height(28.dp).background(highlight, ChipShape),
+                        Modifier.width(44.dp).height(28.dp),
                         contentAlignment = Alignment.Center,
                     ) {
                         Icon(d.icon, null, tint = tint, modifier = Modifier.size(20.dp))
@@ -138,13 +140,18 @@ fun TabBar(selected: Dest, onSelect: (Dest) -> Unit) {
 @Composable
 fun RoundIconButton(icon: ImageVector, description: String, onClick: () -> Unit, enabled: Boolean = true, spinning: Boolean = false) {
     val interaction = remember { MutableInteractionSource() }
+    val pressed by interaction.collectIsPressedAsState()
+    val face = androidx.compose.ui.graphics.Brush.verticalGradient(
+        if (pressed) listOf(Palette.night, Palette.surface) else listOf(Palette.surfaceHigh, Palette.surface)
+    )
     Box(
-        Modifier.size(48.dp).pressScale(interaction).glass(ButtonShape)
+        Modifier.size(48.dp).pressScale(interaction).clip(ButtonShape).background(face)
+            .border(1.dp, if (pressed) Palette.cyan else Palette.hairline, ButtonShape)
             .clickable(interaction, ripple(), enabled = enabled && !spinning, role = Role.Button, onClickLabel = description, onClick = onClick),
         contentAlignment = Alignment.Center,
     ) {
         if (spinning) CircularProgressIndicator(Modifier.size(17.dp), color = Palette.cyan, strokeWidth = 1.5.dp)
-        else Icon(icon, description, tint = Palette.text, modifier = Modifier.size(21.dp))
+        else Icon(icon, description, tint = if (enabled) Palette.text else Palette.faint.copy(alpha = .6f), modifier = Modifier.size(21.dp))
     }
 }
 

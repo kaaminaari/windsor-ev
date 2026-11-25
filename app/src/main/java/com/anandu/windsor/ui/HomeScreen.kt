@@ -144,16 +144,20 @@ fun HomeScreen(vm: AppViewModel, onOpen: (Dest) -> Unit) {
 
             AttentionBanner(r, open, enabled = busy == null && account?.pinHash != null, windows = caps.windowParamIds.isNotEmpty(), onFix = ::fix)
 
-            CarStage(carImage, charging = r.charging == true) {
-                val (label, tone) = vehicleStatus(r)
-                StatusChip(label, tone, if (r.charging == true) Icons.Outlined.Bolt else null)
-            }
-
             val live = remember(readings) {
                 val from = System.currentTimeMillis() - 8 * 24 * 3_600_000L
                 LiveRanges.compute(readings.takeLastWhile { it.timeMs >= from })
             }
-            Box(Modifier.appear(0)) { BatteryCard(r, eta, openSession?.energyAddedKwh, live) }
+            RelayCluster(r, carImage, live?.rangeKm)
+            var details by androidx.compose.runtime.saveable.rememberSaveable { androidx.compose.runtime.mutableStateOf(false) }
+            if (r.charging == true) {
+                BatteryCard(r, eta, openSession?.energyAddedKwh, live, showMeter = false)
+            } else {
+                androidx.compose.material3.TextButton(onClick = { details = !details }) {
+                    Text(if (details) "Hide battery details" else "Battery details", color = Palette.cyan)
+                }
+                AnimatedVisibility(details) { BatteryCard(r, eta, openSession?.energyAddedKwh, live, showMeter = false) }
+            }
 
             // ------------------------------------------------------------ glance tiles
             val climate = r.climateOn == true
@@ -278,7 +282,7 @@ private fun RightNowCard(r: Reading) {
     }
 }
 
-private fun vehicleStatus(r: Reading): Pair<String, Tone> = when {
+internal fun vehicleStatus(r: Reading): Pair<String, Tone> = when {
     r.charging == true -> "Charging" to Tone.GREEN
     r.openItems.isNotBlank() -> "Vehicle open" to Tone.AMBER
     r.locked == false -> "Unlocked" to Tone.AMBER

@@ -8,6 +8,6 @@
     <style name="Theme.Windsor.Auth" parent="android:Theme.Translucent.NoTitleBar">
         <item name="android:windowAnimationStyle">@null</item>
     </style>
-    <color name="window_background">#10161D</color>
-    <color name="ic_launcher_background">#10161D</color>
+    <color name="window_background">#191B19</color>
+    <color name="ic_launcher_background">#191B19</color>
 </resources>

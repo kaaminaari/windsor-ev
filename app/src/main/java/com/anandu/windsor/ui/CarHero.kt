@@ -114,30 +114,32 @@ fun CarStage(
 /** Battery %, range, the bar, and what the battery is doing, in one card. */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-fun BatteryCard(r: Reading, eta: ChargeEta.Eta?, addedKwh: Double?, live: com.anandu.windsor.domain.LiveRange? = null) {
+fun BatteryCard(r: Reading, eta: ChargeEta.Eta?, addedKwh: Double?, live: com.anandu.windsor.domain.LiveRange? = null, showMeter: Boolean = true) {
     val charging = r.charging == true
     val plugged = r.pluggedIn == true
     val soc = r.socPct
     GlassCard(padding = 16.dp) {
-        BoxWithConstraints(Modifier.fillMaxWidth()) {
-            val stack = maxWidth < 254.dp || LocalDensity.current.fontScale > 1.3f
-            FlowRow(
-                Modifier.fillMaxWidth(), maxItemsInEachRow = if (stack) 1 else 2,
-                horizontalArrangement = Arrangement.spacedBy(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                Column(Modifier.weight(1f)) {
-                    Caption("Battery level")
-                    BigNumber(soc?.let { it.roundToInt().toString() } ?: "—", "%", size = 56.sp, color = socColor(soc, charging))
-                }
-                Column(Modifier.weight(1f)) {
-                    Caption("Estimated range")
-                    BigNumber(r.rangeKm?.let { it.roundToInt().toString() } ?: "—", "km", size = 50.sp)
+        if (showMeter) {
+            BoxWithConstraints(Modifier.fillMaxWidth()) {
+                val stack = maxWidth < 254.dp || LocalDensity.current.fontScale > 1.3f
+                FlowRow(
+                    Modifier.fillMaxWidth(), maxItemsInEachRow = if (stack) 1 else 2,
+                    horizontalArrangement = Arrangement.spacedBy(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    Column(Modifier.weight(1f)) {
+                        Caption("Battery level")
+                        BigNumber(soc?.let { it.roundToInt().toString() } ?: "—", "%", size = 56.sp, color = socColor(soc, charging))
+                    }
+                    Column(Modifier.weight(1f)) {
+                        Caption("Estimated range")
+                        BigNumber(r.rangeKm?.let { it.roundToInt().toString() } ?: "—", "km", size = 50.sp)
+                    }
                 }
             }
+            Gap(12.dp)
+            SocBar(soc, charging)
+            Gap(12.dp)
         }
-        Gap(12.dp)
-        SocBar(soc, charging)
-        Gap(12.dp)
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             when {
                 charging -> {

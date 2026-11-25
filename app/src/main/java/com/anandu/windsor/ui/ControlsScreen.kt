@@ -100,7 +100,7 @@ fun ControlsScreen(vm: AppViewModel, onOpen: (Dest) -> Unit) {
         val climate = r.climateOn == true
         val seatsOn = (r.seatLevelDriver ?: 0) > 0
 
-        CarStage(null, charging = r.charging == true) {
+        Column {
             FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 when (r.locked) {
                     true -> StatusChip("Locked", Tone.GREEN, Icons.Outlined.Lock)
@@ -165,10 +165,8 @@ fun ControlsScreen(vm: AppViewModel, onOpen: (Dest) -> Unit) {
                 verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterHorizontally),
             ) {
                 RoundIconButton(Icons.Outlined.Remove, "Cooler", { step(-1) }, enabled = temp > AC_MIN_C)
-                Text(
-                    "$temp°", Modifier.widthIn(min = 52.dp), color = Palette.text, fontFamily = Fonts.display,
-                    fontSize = 30.sp, fontWeight = FontWeight.SemiBold, textAlign = TextAlign.Center, style = tabular(),
-                )
+                RelayDial((temp - AC_MIN_C).toFloat() / (AC_MAX_C - AC_MIN_C), "$temp°", "Target °C",
+                    Modifier.widthIn(max = 126.dp).weight(1f, fill = false))
                 RoundIconButton(Icons.Outlined.Add, "Warmer", { step(1) }, enabled = temp < AC_MAX_C)
             }
             if (climate && tempChanged) {
